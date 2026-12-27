@@ -13,6 +13,9 @@ const MIME_CHOICES = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audi
 const pickMime = () => (typeof MediaRecorder !== 'undefined' ? MIME_CHOICES.find((m) => MediaRecorder.isTypeSupported(m)) : undefined);
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 
+/** Bars that move while recording. Pure decoration: it does not read the microphone. */
+const Wave = () => <div className="wave" aria-hidden="true">{Array.from({ length: 30 }, (_, i) => <i key={i} />)}</div>;
+
 export function RecordPage({ patientId }: { patientId: string }) {
   const online = useOnline();
   const sample = useSampleMode();
@@ -119,21 +122,26 @@ export function RecordPage({ patientId }: { patientId: string }) {
       {!online && <Info>You are offline. You can still record. It is saved on this phone and uploads when the internet is back.</Info>}
 
       {phase === 'idle' && (
-        <section className="card center">
-          {micSupported ? (
-            <button className="rec" type="button" onClick={() => { void start(); }}>Start recording</button>
-          ) : (
-            <Info>This browser does not allow the microphone on this address (it needs https). Use your phone&rsquo;s own recorder below, or type the round.</Info>
-          )}
+        <>
+          <section className="recorder">
+            <Wave />
+            <p className="timer" aria-hidden="true">0:00</p>
+            {micSupported ? (
+              <button className="rec" type="button" onClick={() => { void start(); }}>Start recording</button>
+            ) : (
+              <p className="muted">This browser does not allow the microphone on this address (it needs https). Use your phone&rsquo;s own recorder below, or type the round.</p>
+            )}
+            <p className="muted small">Talk as you normally would, in English or Pidgin.</p>
+          </section>
           {micProblem && <ErrorBox message={micProblem} />}
-          <p className="muted">Talk as you normally would, in English or Pidgin.</p>
-        </section>
+        </>
       )}
 
       {phase === 'recording' && (
-        <section className="card center" aria-live="polite">
+        <section className="recorder live" aria-live="polite">
+          <Wave />
           <p className="timer" role="timer">{clock(seconds)}</p>
-          <p className="muted"><span className="dot" aria-hidden="true" /> Recording...</p>
+          <p className="muted small">Recording. Speak normally.</p>
           <button className="rec stop" type="button" onClick={stop}>Stop and save</button>
         </section>
       )}

@@ -4,7 +4,7 @@ import { cachePatient, cachedPatients } from '../storage';
 import { useLoad } from '../hooks';
 import { ErrorBox, Loading } from '../components/Notice';
 import { PendingPanel } from '../components/PendingPanel';
-import { patientLine, when } from '../util';
+import { when } from '../util';
 
 const STATUS_TEXT = { transcribed: 'Needs a note', draft: 'Draft: to review', approved: 'Approved' } as const;
 
@@ -21,8 +21,15 @@ export function PatientPage({ id }: { id: string }) {
       {error && <ErrorBox message={patient && !data ? `${error} Showing the details saved on this phone.` : error} onRetry={retry} />}
       {patient && (
         <>
-          <h1>{patient.name}</h1>
-          <p className="muted">{patientLine(patient) || 'No details yet'}</p>
+          <div className="patient-head">
+            <p className="eyebrow">Patient</p>
+            <h1>{patient.name}</h1>
+            <dl className="facts">
+              <div><dt>Age / sex</dt><dd>{[patient.age !== null ? patient.age : '–', patient.sex ? patient.sex[0].toUpperCase() : '–'].join(' / ')}</dd></div>
+              <div><dt>Ward</dt><dd>{patient.ward || '–'}</dd></div>
+              <div><dt>Bed</dt><dd>{patient.bed || '–'}</dd></div>
+            </dl>
+          </div>
           <a className="btn" href={`#/record/${id}`}>Record a ward round</a>
           <PendingPanel patientId={id} />
           <h2>Visit history</h2>

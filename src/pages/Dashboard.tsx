@@ -28,6 +28,7 @@ export function Dashboard() {
 
   return (
     <>
+      <p className="eyebrow">Ward round · {new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
       <h1>Your patients</h1>
       <PendingPanel />
       {unfinished > 0 && <Info>{unfinished} note{unfinished === 1 ? '' : 's'} waiting for your review.</Info>}
@@ -52,6 +53,7 @@ export function Dashboard() {
         {patients.map((p) => (
           <li key={p.id}>
             <a className="item" href={`#/patient/${p.id}`}>
+              <span className="bed" aria-label={p.bed ? `Bed ${p.bed}` : 'No bed'}><small>BED</small><b>{p.bed || '–'}</b></span>
               <div className="grow">
                 <strong>{p.name}</strong>
                 <div className="muted">{patientLine(p) || 'No details yet'}</div>

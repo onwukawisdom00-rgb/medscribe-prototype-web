@@ -97,8 +97,10 @@ export function GlossaryPage() {
           <li key={t.id}>
             <div className="item">
               <div className="grow">
-                <strong>{t.local_term}</strong> <span aria-hidden="true">→</span><span className="sr"> means </span> {t.clinical_equivalent}
-                <div className="muted small">{t.category}{t.confidence === 'low' ? ' · flagged' : ''}</div>
+                <div className="ledger">
+                  <span className="term">{t.local_term}</span><span className="dots" aria-hidden="true" /><span className="sr"> means </span><span className="meaning">{t.clinical_equivalent}</span>
+                </div>
+                <div className="muted small mono">{t.category}{t.confidence === 'low' ? ' · flagged' : ''}</div>
               </div>
               <div className="actions">
                 <button className="btn small ghost" type="button" onClick={() => open(t)} aria-label={`Edit ${t.local_term}`}>Edit</button>
