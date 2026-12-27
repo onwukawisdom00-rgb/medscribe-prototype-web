@@ -72,6 +72,17 @@ Open the website while you still have internet, then record. If the connection d
 phone and uploads later. The list of patients is remembered from the last time. (The page itself must already be
 loaded: this prototype has no offline app install.)
 
+## What was tested
+
+In a phone-sized Chrome (automated), with a fake microphone and a **pretend Groq**: sign up and sign in (and a wrong
+password), a second doctor seeing none of the first doctor's patients, search, add patient, record, the note with
+"Not stated" for empty sections, edit and approve, history, recording while offline then uploading by itself when the
+connection came back, a failed server call keeping the recording with a working Retry, sample mode, and the glossary
+(add, edit, remove).
+
+**Not tested:** the real Groq service (needs your key), a real phone, the microphone over plain `http://` on a phone
+(see above), and iPhones.
+
 ## Not built on purpose
 
 Email verification, password reset, payments, a hosted version, an installable app. This is a prototype.

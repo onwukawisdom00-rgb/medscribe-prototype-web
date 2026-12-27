@@ -1,11 +1,10 @@
 import type { ReactNode } from 'react';
 import { useOnline, useSampleMode, go } from '../hooks';
-import { setSampleMode, clearAuth, getUser } from '../storage';
+import { setSampleMode, clearAuth } from '../storage';
 
 export function Shell({ children, active }: { children: ReactNode; active?: 'patients' | 'glossary' }) {
   const online = useOnline();
   const sample = useSampleMode();
-  const user = getUser();
   return (
     <>
       <header className="top">
@@ -19,7 +18,7 @@ export function Shell({ children, active }: { children: ReactNode; active?: 'pat
           <a href="#/" className={active === 'patients' ? 'on' : ''}>Patients</a>
           <a href="#/glossary" className={active === 'glossary' ? 'on' : ''}>Glossary</a>
           <button type="button" className="linkish" onClick={() => { clearAuth(); window.dispatchEvent(new Event('medscribe:signed-out')); go(''); }}>
-            Sign out{user ? ` (${user.name.split(' ')[0]})` : ''}
+            Sign out
           </button>
         </nav>
         <div className="wrap modebar">

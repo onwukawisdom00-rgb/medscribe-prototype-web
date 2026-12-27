@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { api } from '../api';
-import { cachePatients, cachedPatients } from '../storage';
+import { cachePatient, cachePatients, cachedPatients } from '../storage';
 import { go, useLoad, useOnline } from '../hooks';
 import type { Patient } from '../types';
 import { ErrorBox, Info, Loading } from '../components/Notice';
@@ -78,7 +78,9 @@ function AddPatient({ onDone, disabled }: { onDone: (p: Patient) => void; disabl
     setBusy(true);
     setError('');
     try {
-      onDone((await api.addPatient(f)).patient);
+      const { patient } = await api.addPatient(f);
+      cachePatient(patient);
+      onDone(patient);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Something went wrong.');
     } finally {

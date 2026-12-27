@@ -1,4 +1,6 @@
 import { api } from '../api';
+import { useEffect } from 'react';
+import { cachePatient, cachedPatients } from '../storage';
 import { useLoad } from '../hooks';
 import { ErrorBox, Loading } from '../components/Notice';
 import { PendingPanel } from '../components/PendingPanel';
@@ -8,21 +10,26 @@ const STATUS_TEXT = { transcribed: 'Needs a note', draft: 'Draft: to review', ap
 
 export function PatientPage({ id }: { id: string }) {
   const { data, error, loading, retry } = useLoad(() => api.patient(id), [id]);
+  // With no connection the history cannot load, but the doctor can still record and see
+  // what is waiting on the phone, using the patient details remembered from the last visit.
+  useEffect(() => { if (data) cachePatient(data.patient); }, [data]);
+  const patient = data?.patient ?? cachedPatients().find((p) => p.id === id) ?? null;
   return (
     <>
       <p><a href="#/">‹ All patients</a></p>
-      {loading && !data && <Loading />}
-      {error && <ErrorBox message={error} onRetry={retry} />}
-      {data && (
+      {loading && !patient && <Loading />}
+      {error && <ErrorBox message={patient && !data ? `${error} Showing the details saved on this phone.` : error} onRetry={retry} />}
+      {patient && (
         <>
-          <h1>{data.patient.name}</h1>
-          <p className="muted">{patientLine(data.patient) || 'No details yet'}</p>
+          <h1>{patient.name}</h1>
+          <p className="muted">{patientLine(patient) || 'No details yet'}</p>
           <a className="btn" href={`#/record/${id}`}>Record a ward round</a>
           <PendingPanel patientId={id} />
           <h2>Visit history</h2>
-          {data.visits.length === 0 && <p className="muted">No rounds recorded yet.</p>}
+          {loading && !data && <Loading />}
+          {data && data.visits.length === 0 && <p className="muted">No rounds recorded yet.</p>}
           <ul className="list cards">
-            {data.visits.map((v) => (
+            {(data?.visits ?? []).map((v) => (
               <li key={v.id}>
                 <a className="item" href={`#/visit/${v.id}`}>
                   <div className="grow">

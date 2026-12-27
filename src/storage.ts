@@ -28,3 +28,9 @@ export function cachePatients(list: Patient[]) { set(PATIENTS, JSON.stringify(li
 export function cachedPatients(): Patient[] {
   try { return JSON.parse(get(PATIENTS) || '[]'); } catch { return []; }
 }
+
+/** Remember one patient (new, or just opened) so it is there when the phone has no signal. */
+export function cachePatient(p: Patient) {
+  const list = cachedPatients().filter((x) => x.id !== p.id);
+  cachePatients([p, ...list]);
+}
