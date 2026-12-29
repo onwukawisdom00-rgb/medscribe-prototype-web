@@ -72,6 +72,12 @@ Open the website while you still have internet, then record. If the connection d
 phone and uploads later. The list of patients is remembered from the last time. (The page itself must already be
 loaded: this prototype has no offline app install.)
 
+### Recordings from the phone's own recorder
+
+Phone recorders save in many formats (m4a, aac, ogg, amr...) and the AI accepts only a few. The page converts any
+recording the browser can play into a plain 16 kHz mono WAV on the phone before uploading (`src/wav.ts`). If the browser
+cannot read the file it says so and offers typing instead. The built-in microphone button does not need this.
+
 ## What was tested
 
 In a phone-sized Chrome (automated), with a fake microphone and a **pretend Groq**: sign up and sign in (and a wrong

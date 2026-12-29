@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { api, ApiError } from '../api';
+import { toWav } from '../wav';
 import { cachedPatients, isSampleMode } from '../storage';
 import { go, useLoad, useOnline, useSampleMode } from '../hooks';
 import { addRecording, upload } from '../sync';
@@ -98,7 +99,13 @@ export function RecordPage({ patientId }: { patientId: string }) {
 
   async function fromFile(file: File | undefined) {
     if (!file) return;
-    await keepAndSend(new Blob([file], { type: file.type || 'audio/mp4' }));
+    setMicProblem('');
+    try {
+      // Phone recorders save in many formats; the AI accepts only a few. Standardise first.
+      await keepAndSend(await toWav(file));
+    } catch {
+      setMicProblem('This browser could not read that recording. Record again in the recorder app, or type what was said below.');
+    }
   }
 
   async function sendTyped() {
